@@ -13,7 +13,8 @@ export enum StepStatus {
 export enum WorkflowStatus {
   RUNNING = 'RUNNING',
   COMPLETED = 'COMPLETED',
-  FAILED = 'FAILED'
+  FAILED = 'FAILED',
+  RECOVERED = 'RECOVERED'  // Day 2: Added for self-healing workflows
 }
 
 // Step execution result stored in state
@@ -26,6 +27,17 @@ export interface StepExecutionRecord {
   error?: string;
 }
 
+// Recovery attempt record (Day 2)
+export interface RecoveryAttempt {
+  attemptNumber: number;
+  agentName: string;
+  triggerStep: string;
+  actionTaken: string;
+  correctedData?: any;
+  result: 'SUCCESS' | 'FAILED';
+  timestamp: string;
+}
+
 // Workflow execution context (state)
 export interface WorkflowContext {
   workflowId: string;
@@ -35,6 +47,9 @@ export interface WorkflowContext {
   endTime?: string;
   steps: StepExecutionRecord[];
   metadata: Record<string, any>;
+  // Day 2: Recovery tracking
+  recoveryAttempts?: RecoveryAttempt[];
+  retryCount?: Record<string, number>;  // Track retries per step
 }
 
 // Abstract Step class

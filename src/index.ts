@@ -2,13 +2,21 @@
  * GhostFlow AI - Main Entry Point
  * 
  * Express server with Motia workflow runtime
+ * Day 2: Added self-healing agents
  */
 
 import express, { Express, Request, Response } from 'express';
 import paymentRouter from './api/payment';
+import { motiaEngine } from './core/engine';
+import { DataSanitizationAgent } from './agents/DataSanitizationAgent';
+import { WorkflowRecoveryAgent } from './agents/WorkflowRecoveryAgent';
 
 const app: Express = express();
 const PORT = process.env.PORT || 3000;
+
+// Day 2: Register recovery agents
+motiaEngine.registerAgent(new DataSanitizationAgent());
+motiaEngine.registerAgent(new WorkflowRecoveryAgent());
 
 // Middleware
 app.use(express.json());
@@ -26,13 +34,18 @@ app.use('/api', paymentRouter);
 app.get('/', (req: Request, res: Response) => {
   res.json({
     name: 'GhostFlow AI',
-    version: '1.0.0 (Day 1)',
+    version: '2.0.0 (Day 2 - Self-Healing)',
     status: 'running',
     endpoints: {
       payment: 'POST /api/pay',
+      recover: 'POST /api/recover/:id',  // Day 2: New
       executions: 'GET /api/executions',
       execution: 'GET /api/executions/:id'
-    }
+    },
+    agents: [
+      'DataSanitizationAgent',
+      'WorkflowRecoveryAgent'
+    ]
   });
 });
 
@@ -57,18 +70,26 @@ app.use((err: Error, req: Request, res: Response, next: any) => {
 // Start server
 app.listen(PORT, () => {
   console.log('╔════════════════════════════════════════════╗');
-  console.log('║         GhostFlow AI - Day 1              ║');
-  console.log('║    Motia Workflow Runtime - DEMO          ║');
+  console.log('║         GhostFlow AI - Day 2              ║');
+  console.log('║    Self-Healing Workflow Runtime          ║');
   console.log('╚════════════════════════════════════════════╝');
   console.log('');
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log('');
-  console.log('Available endpoints:');
+  console.log('📋 Available endpoints:');
   console.log(`  POST   http://localhost:${PORT}/api/pay`);
+  console.log(`  POST   http://localhost:${PORT}/api/recover/:id  [NEW]`);
   console.log(`  GET    http://localhost:${PORT}/api/executions`);
   console.log(`  GET    http://localhost:${PORT}/api/executions/:id`);
   console.log('');
-  console.log('💡 Note: Payment will fail with ProviderA (intentional)');
+  console.log('🤖 Registered agents:');
+  console.log('  • DataSanitizationAgent - Fixes bad input data');
+  console.log('  • WorkflowRecoveryAgent - Switches payment providers');
+  console.log('');
+  console.log('💡 Day 2 Features:');
+  console.log('  ✓ Automatic data sanitization');
+  console.log('  ✓ Payment provider failover');
+  console.log('  ✓ Workflow replay from failure point');
   console.log('');
 });
 

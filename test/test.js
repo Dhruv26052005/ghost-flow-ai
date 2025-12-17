@@ -70,7 +70,7 @@ testCases.forEach(async (testCase, index) => {
       console.log('Workflow ID:', result.workflowId);
       console.log('Failed at step:', result.context?.steps[result.context.steps.length - 1]?.stepName);
     }
-  } catch (error: any) {
+  } catch (error) {
     console.log('❌ Request error:', error.message);
   }
 });

@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+* {
+  border-color: #1F2937;
+}
+
+body {
+  margin: 0;
+  background-color: #0B0F1A;
+  color: #E5E7EB;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glow-primary {
+  box-shadow: 0 0 20px rgba(124, 124, 255, 0.15);
+}
+
+.glow-secondary {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+}
+
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(135deg, #7C7CFF, #22D3EE);
+}

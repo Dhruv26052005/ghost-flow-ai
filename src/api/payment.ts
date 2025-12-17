@@ -2,6 +2,7 @@
  * Payment API
  * 
  * POST /pay - Triggers PaymentProcessingWorkflow
+ * POST /recover/:id - Attempts to recover a failed workflow (Day 2)
  */
 
 import { Router, Request, Response } from 'express';
@@ -93,6 +94,44 @@ router.get('/executions/:id', (req: Request, res: Response) => {
     success: true,
     execution
   });
+});
+
+/**
+ * POST /recover/:id
+ * 
+ * Day 2: Attempt to recover a failed workflow
+ */
+router.post('/recover/:id', async (req: Request, res: Response) => {
+  try {
+    const workflowId = req.params.id;
+    
+    console.log(`[API] Recovery requested for workflow: ${workflowId}`);
+
+    // Attempt recovery
+    const recoveredContext = await motiaEngine.recoverWorkflow(
+      workflowId,
+      PaymentProcessingWorkflow
+    );
+
+    // Return success response
+    res.status(200).json({
+      success: true,
+      workflowId: recoveredContext.workflowId,
+      status: recoveredContext.status,
+      message: 'Workflow recovered successfully',
+      recoveryAttempts: recoveredContext.recoveryAttempts,
+      context: recoveredContext
+    });
+
+  } catch (error: any) {
+    console.error('[API] Recovery failed:', error.message);
+
+    res.status(400).json({
+      success: false,
+      error: error.message,
+      message: 'Workflow recovery failed'
+    });
+  }
 });
 
 export default router;
