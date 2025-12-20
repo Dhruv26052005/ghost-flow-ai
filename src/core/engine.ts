@@ -129,6 +129,14 @@ export class MotiaEngine {
   }
 
   /**
+   * Update execution state (for external modifications)
+   * Used by risk policy and other advanced features
+   */
+  updateExecutionState(workflowId: string, context: WorkflowContext): void {
+    this.executionHistory.set(workflowId, context);
+  }
+
+  /**
    * Generate unique workflow ID
    */
   private generateId(): string {

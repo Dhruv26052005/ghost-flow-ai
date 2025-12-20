@@ -1,131 +1,132 @@
-/**
- * GhostFlow AI - Premium Dashboard
- * Day 3: Frontend observability interface
- * 
- * Design Philosophy:
- * - Minimal, premium dark theme (inspired by Motia)
- * - Real-time workflow visualization
- * - AI reasoning transparency
- * - Zero clutter, maximum insight
- */
-
-import { useState, useEffect } from 'react';
-import WorkflowStatusPanel from './components/WorkflowStatusPanel';
-import AIReasoningPanel from './components/AIReasoningPanel';
-import ExecutionTimeline from './components/ExecutionTimeline';
-import ReplayControl from './components/ReplayControl';
-import type { WorkflowState } from './types';
-import { generateMockWorkflowData, mockAIReasoning, mockChainedAIReasoning } from './mockData';
+import { useState } from 'react';
+import { Header } from './components/dashboard/Header';
+import { WorkflowSteps } from './components/dashboard/WorkflowSteps';
+import { EventTimeline } from './components/dashboard/EventTimeline';
+import { StepInspector } from './components/dashboard/StepInspector';
+import { AIDecisionLog } from './components/dashboard/AIDecisionLog';
+import { HumanControlPanel } from './components/dashboard/HumanControlPanel';
+import { ProviderStatus } from './components/dashboard/ProviderStatus';
+import { mockWorkflowState, mockTimeline, mockAIDecisions, mockProviderStatus } from './data/mockData';
+import type { WorkflowStep, TimelineEvent } from './types/workflow';
 
 function App() {
-  const [workflowState, setWorkflowState] = useState<WorkflowState | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [workflow, setWorkflow] = useState(mockWorkflowState);
+  const [selectedStep, setSelectedStep] = useState<WorkflowStep | undefined>(undefined);
+  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | undefined>(undefined);
+  const [timeline, setTimeline] = useState(mockTimeline);
 
-  // Simulate real-time updates (in production, this would be WebSocket)
-  useEffect(() => {
-    // Initial load
-    const initialData = generateMockWorkflowData();
-    setWorkflowState(initialData);
-    setIsLoading(false);
-
-    // Simulate periodic updates (every 2 seconds)
-    const interval = setInterval(() => {
-      const updatedData = generateMockWorkflowData();
-      setWorkflowState(updatedData);
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleReset = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      const newData = generateMockWorkflowData();
-      setWorkflowState(newData);
-      setIsLoading(false);
-    }, 500);
+  const handleSelectStep = (step: WorkflowStep) => {
+    setSelectedStep(step);
+    setSelectedEvent(undefined);
   };
 
-  if (isLoading || !workflowState) {
-    return (
-      <div className="min-h-screen bg-background-main flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-accent-primary mx-auto mb-4"></div>
-          <p className="text-text-secondary text-lg font-display">Loading GhostFlow AI...</p>
-        </div>
-      </div>
-    );
-  }
+  const handleSelectEvent = (event: TimelineEvent) => {
+    setSelectedEvent(event);
+    if (event.stepId) {
+      const step = workflow.steps.find(s => s.id === event.stepId);
+      setSelectedStep(step);
+    }
+  };
+
+  const handleApprove = () => {
+    setWorkflow(prev => ({ ...prev, status: 'running' }));
+    setTimeline(prev => [...prev, {
+      id: `evt_${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      type: 'human_approval',
+      message: 'Human approved recovery',
+      details: { action: 'approve', operator: 'user' }
+    }]);
+    console.log('✅ Recovery approved - workflow continuing');
+  };
+
+  const handleStop = () => {
+    setWorkflow(prev => ({ ...prev, status: 'failed' }));
+    setTimeline(prev => [...prev, {
+      id: `evt_${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      type: 'human_approval',
+      message: 'Human stopped workflow',
+      details: { action: 'stop', operator: 'user' }
+    }]);
+    console.log('⏹️ Workflow stopped');
+  };
+
+  const handleReplay = () => {
+    console.log('🔄 Replaying failed step');
+  };
+
+  const simulateSuspension = () => {
+    setWorkflow(prev => ({ ...prev, status: 'suspended' }));
+    setTimeline(prev => [...prev, {
+      id: `evt_${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      type: 'recovery_initiated',
+      message: 'Workflow suspended - awaiting human approval',
+      details: { reason: 'High-risk transaction detected' }
+    }]);
+  };
 
   return (
-    <div className="min-h-screen bg-background-main text-text-primary font-sans">
-      {/* HEADER */}
-      <header className="border-b border-border-subtle bg-background-panel/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-hero-gradient flex items-center justify-center glow-primary">
-                <span className="text-3xl">👻</span>
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold font-display tracking-tight text-gradient">
-                  GhostFlow AI
-                </h1>
-                <p className="text-sm text-text-secondary mt-1">
-                  Self-Healing Backends with Time-Travel Observability
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <div className="px-4 py-2 rounded-lg border border-border-subtle bg-background-panel text-xs text-text-secondary">
-                Execution: <span className="text-text-primary font-mono">{workflowState.executionId.slice(0, 8)}...</span>
-              </div>
-              <div className="px-4 py-2 rounded-lg border border-accent-primary/30 bg-accent-primary/10 text-xs text-accent-primary animate-pulse">
-                ● LIVE
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Dashboard */}
-      <main className="container mx-auto px-6 py-8">
-        {/* Top Row: Status + AI Reasoning */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <WorkflowStatusPanel workflow={workflowState} />
-          <AIReasoningPanel reasoning={workflowState.recoveryAttempts && workflowState.recoveryAttempts.length > 1 ? mockChainedAIReasoning : mockAIReasoning} />
+    <div className="min-h-screen bg-black text-white">
+      <Header workflow={workflow} />
+      
+      <div className="grid grid-cols-12 gap-4 p-6 h-[calc(100vh-140px)]">
+        {/* Left Panel - Workflow Steps */}
+        <div className="col-span-3 h-full overflow-hidden">
+          <WorkflowSteps
+            steps={workflow.steps}
+            selectedStepId={selectedStep?.id}
+            onSelectStep={handleSelectStep}
+          />
         </div>
 
-        {/* Bottom Row: Timeline + Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            <ExecutionTimeline workflow={workflowState} />
-          </div>
-          <div>
-            <ReplayControl 
-              workflowId={workflowState.workflowId}
-              onReplay={async () => handleReset()}
+        {/* Center Panel - Event Timeline */}
+        <div className="col-span-5 h-full overflow-hidden">
+          <EventTimeline
+            events={timeline}
+            onSelectEvent={handleSelectEvent}
+          />
+        </div>
+
+        {/* Right Panel - Step Inspector & Provider Status */}
+        <div className="col-span-4 h-full overflow-y-auto space-y-6 p-6">
+          <StepInspector step={selectedStep} event={selectedEvent} />
+          <ProviderStatus providers={mockProviderStatus} />
+        </div>
+      </div>
+
+      {/* AI Decision Log */}
+      <AIDecisionLog decisions={mockAIDecisions} />
+
+      {/* Human-in-the-Loop Control - Only shows when suspended */}
+      {workflow.status === 'suspended' && (
+        <div className="border-t border-amber-500/30 bg-gradient-to-br from-[#1a1a2e]/95 to-[#16213e]/95 backdrop-blur-xl animate-slideUp">
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-amber-400 rounded-full animate-pulse shadow-lg shadow-amber-500/50"></div>
+                <h2 className="text-xl font-bold text-amber-400">⚠️ Human Approval Required</h2>
+              </div>
+              <button
+                onClick={simulateSuspension}
+                className="px-3 py-1 text-xs font-mono bg-purple-500/20 border border-purple-400/50 text-purple-300 rounded hover:bg-purple-500/30 transition-all"
+              >
+                Test Again
+              </button>
+            </div>
+            <div className="bg-amber-500/10 border-2 border-amber-400/50 rounded-lg p-4 mb-4">
+              <p className="text-amber-200 font-mono text-sm">This workflow requires manual approval to continue. Review the details above and choose an action.</p>
+            </div>
+            <HumanControlPanel
+              visible={true}
+              onApprove={handleApprove}
+              onStop={handleStop}
+              onReplay={handleReplay}
             />
           </div>
         </div>
-
-        {/* Footer Info */}
-        <footer className="mt-16 pt-8 border-t border-border-subtle">
-          <div className="flex items-center justify-between text-sm text-text-secondary">
-            <div className="flex items-center gap-6">
-              <span>Powered by <span className="text-accent-primary font-semibold">Motia Runtime</span></span>
-              <span className="opacity-50">|</span>
-              <span>2 AI Agents Active</span>
-              <span className="opacity-50">|</span>
-              <span>Autonomous Recovery Enabled</span>
-            </div>
-            <div className="text-xs opacity-70">
-              Hackathon Project - Self-Healing Workflows
-            </div>
-          </div>
-        </footer>
-      </main>
+      )}
     </div>
   );
 }
