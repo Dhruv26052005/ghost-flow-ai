@@ -11,34 +11,49 @@ export const StepInspector = ({ step, event }: StepInspectorProps) => {
 
   if (!step && !event) {
     return (
-      <div className="bg-[#0a0a0f] border-l border-purple-900/30 p-6 flex items-center justify-center">
+      <div className="bg-[#111] rounded-xl border border-gray-900 p-8 flex items-center justify-center h-full">
         <div className="text-center text-gray-500">
-          <p className="text-4xl mb-2">🔍</p>
-          <p>Select a step or event to inspect</p>
+          <p className="text-4xl mb-4">🔍</p>
+          <p className="text-lg font-semibold mb-2">Step Inspector</p>
+          <p className="text-sm">
+            Select a step or event from the panels
+            <br />
+            to see detailed execution data
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#0a0a0f] border-l border-purple-900/30 p-6 overflow-y-auto">
-      <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-        <span>🔍</span> Step Inspector
-      </h2>
+    <div className="bg-black border-l border-gray-800 p-6 overflow-y-auto">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-2">
+          <span>🔍</span> Step Inspector
+        </h2>
+        <p className="text-sm text-gray-400">
+          Deep dive into step execution: inputs, outputs, errors, and metadata
+        </p>
+      </div>
 
       {step && (
         <>
-          <div className="mb-6 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
+          <div className="mb-6 p-6 bg-gray-900/50 rounded-xl border border-gray-800">
             <h3 className="text-white font-bold mb-2 font-mono">{step.name}</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-400">Status:</span>
-                <span className={`font-semibold ${
-                  step.status === 'success' ? 'text-emerald-400' :
-                  step.status === 'failed' ? 'text-red-400' :
-                  step.status === 'recovered' ? 'text-emerald-400' :
-                  'text-cyan-400'
-                }`}>
+                <span
+                  className={`font-semibold ${
+                    step.status === 'success'
+                      ? 'text-green-400'
+                      : step.status === 'failed'
+                      ? 'text-orange-400'
+                      : step.status === 'recovered'
+                      ? 'text-green-400'
+                      : 'text-amber-400'
+                  }`}
+                >
                   {step.status.toUpperCase()}
                 </span>
               </div>
@@ -51,7 +66,7 @@ export const StepInspector = ({ step, event }: StepInspectorProps) => {
               {step.attempts && (
                 <div className="flex justify-between">
                   <span className="text-gray-400">Attempts:</span>
-                  <span className="text-amber-400 font-mono">{step.attempts}</span>
+                  <span className="text-orange-400 font-mono">{step.attempts}</span>
                 </div>
               )}
               {step.provider && (
@@ -64,7 +79,7 @@ export const StepInspector = ({ step, event }: StepInspectorProps) => {
           </div>
 
           <div className="flex gap-2 mb-4">
-            {(['input', 'output', 'error', 'metadata'] as const).map(tab => (
+            {(['input', 'output', 'error', 'metadata'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -83,15 +98,21 @@ export const StepInspector = ({ step, event }: StepInspectorProps) => {
             <pre className="text-sm text-gray-300 font-mono">
               {activeTab === 'input' && JSON.stringify(step.input, null, 2)}
               {activeTab === 'output' && JSON.stringify(step.output, null, 2)}
-              {activeTab === 'error' && (step.error ? JSON.stringify(step.error, null, 2) : 'No errors')}
-              {activeTab === 'metadata' && JSON.stringify({ 
-                id: step.id, 
-                name: step.name, 
-                status: step.status,
-                duration: step.duration,
-                attempts: step.attempts,
-                provider: step.provider
-              }, null, 2)}
+              {activeTab === 'error' &&
+                (step.error ? JSON.stringify(step.error, null, 2) : 'No errors')}
+              {activeTab === 'metadata' &&
+                JSON.stringify(
+                  {
+                    id: step.id,
+                    name: step.name,
+                    status: step.status,
+                    duration: step.duration,
+                    attempts: step.attempts,
+                    provider: step.provider,
+                  },
+                  null,
+                  2
+                )}
             </pre>
           </div>
         </>
@@ -99,9 +120,7 @@ export const StepInspector = ({ step, event }: StepInspectorProps) => {
 
       {event && !step && (
         <div className="bg-gray-900 rounded-xl p-4 border border-gray-800">
-          <pre className="text-sm text-gray-300 font-mono">
-            {JSON.stringify(event, null, 2)}
-          </pre>
+          <pre className="text-sm text-gray-300 font-mono">{JSON.stringify(event, null, 2)}</pre>
         </div>
       )}
     </div>

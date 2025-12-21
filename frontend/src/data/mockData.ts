@@ -3,7 +3,7 @@ import type { WorkflowState, TimelineEvent, AIDecision, ProviderStatus } from '.
 export const mockWorkflowState: WorkflowState = {
   workflowName: 'ProcessPayment',
   executionId: 'exec_2024_12_19_a7f3c',
-  status: 'suspended',
+  status: 'recovered',
   startTime: '2024-12-19T10:45:00Z',
   endTime: '2024-12-19T10:45:18Z',
   duration: 18000,

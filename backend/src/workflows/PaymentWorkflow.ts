@@ -1,17 +1,29 @@
 /**
  * Payment Processing Workflow
  * 
- * Orchestrates end-to-end payment processing through 4 steps:
+ * 🎯 MOTIA CONCEPT: Workflow Orchestration
+ * ==========================================
+ * This demonstrates Motia's core workflow primitive: composable Steps
+ * that execute sequentially with built-in state management and durability.
+ * 
+ * In Motia, this would be:
+ *   - Each step is a Motia Step with its own handler
+ *   - Workflow state is managed by Motia's atomic state
+ *   - Recovery happens automatically via durable execution
+ *   - Observability is built-in (no manual instrumentation)
+ * 
+ * Workflow Steps:
  * 1. ValidateInput - Validate and normalize payment data
  * 2. ReserveOrder - Reserve order with time-limited lock
  * 3. ChargePayment - Process payment with circuit breaker
  * 4. ConfirmOrder - Confirm and notify customer
  * 
- * This workflow demonstrates:
- * - Sequential step execution
- * - State preservation between steps
- * - Automatic recovery on transient failures
- * - Circuit breaker pattern for provider routing
+ * Key Features (Motia-inspired):
+ * - ✅ Sequential step execution with state preservation
+ * - ✅ Durable execution (resume from failure point)
+ * - ✅ Atomic operations (all-or-nothing consistency)
+ * - ✅ Built-in observability (execution traces)
+ * - ✅ Circuit breaker pattern for resilience
  */
 
 import { ValidateInput, PaymentInput } from '../steps/ValidateInput';

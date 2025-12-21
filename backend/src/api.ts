@@ -25,8 +25,12 @@ import { PaymentWorkflow } from './workflows/PaymentWorkflow';
 import { PaymentInput } from './steps/ValidateInput';
 import { workflowStore, WorkflowExecution } from './state/workflowStore';
 import { circuitBreaker } from './steps/ChargePayment';
+import monitoringRouter from './api/monitoring';
 
 const router = Router();
+
+// Mount monitoring routes
+router.use(monitoringRouter);
 
 // Risk policy constant
 const MAX_AUTO_RECOVER = 50; // USD

@@ -9,41 +9,56 @@ interface WorkflowStepsProps {
 export const WorkflowSteps = ({ steps, onSelectStep, selectedStepId }: WorkflowStepsProps) => {
   const getStepIcon = (status: string) => {
     switch (status) {
-      case 'success': return '✓';
-      case 'failed': return '✗';
-      case 'recovered': return '↻';
-      case 'running': return '●';
-      default: return '○';
+      case 'success':
+        return '✓';
+      case 'failed':
+        return '✗';
+      case 'recovered':
+        return '↻';
+      case 'running':
+        return '●';
+      default:
+        return '○';
     }
   };
 
   const getStepColor = (status: string) => {
     switch (status) {
-      case 'success': return 'border-emerald-500 bg-emerald-500/10';
-      case 'failed': return 'border-red-500 bg-red-500/10 shadow-red-500/50';
-      case 'recovered': return 'border-emerald-500 bg-emerald-500/10 animate-pulse';
-      case 'running': return 'border-cyan-500 bg-cyan-500/10 animate-pulse';
-      default: return 'border-gray-700 bg-gray-900/50';
+      case 'success':
+        return 'bg-green-500/10 border-green-500/30';
+      case 'failed':
+        return 'bg-red-500/10 border-red-500/30';
+      case 'recovered':
+        return 'bg-green-500/10 border-green-500/30';
+      case 'running':
+        return 'bg-blue-500/10 border-blue-500/30 animate-pulse';
+      default:
+        return 'bg-gray-900 border-gray-800';
     }
   };
 
   return (
-    <div className="bg-[#0a0a0f] border-r border-purple-900/30 p-6 overflow-y-auto">
-      <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-        <span>🔄</span> Workflow Steps
-      </h2>
-      
+    <div className="bg-[#111] rounded-xl p-8 h-full overflow-y-auto border border-gray-900">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-2">
+          <span>🔄</span> Workflow Steps
+        </h2>
+        <p className="text-sm text-gray-400">
+          Sequential execution flow. Click any step to see details.
+        </p>
+      </div>
+
       <div className="space-y-4 relative">
         {steps.map((step, idx) => (
           <div key={step.id} className="relative">
             {idx < steps.length - 1 && (
-              <div className="absolute left-6 top-16 w-0.5 h-8 bg-purple-700/50"></div>
+              <div className="absolute left-6 top-16 w-0.5 h-8 bg-amber-500"></div>
             )}
             <button
               onClick={() => onSelectStep(step)}
-              className={`w-full text-left p-4 rounded-xl border-2 transition-all hover:scale-105 ${getStepColor(step.status)} ${
-                selectedStepId === step.id ? 'ring-2 ring-cyan-400' : ''
-              }`}
+              className={`w-full text-left p-6 rounded-xl border transition-all ${getStepColor(
+                step.status
+              )} ${selectedStepId === step.id ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30' : ''}`}
             >
               <div className="flex items-start gap-3">
                 <div className="w-12 h-12 rounded-full bg-gray-800 border-2 border-current flex items-center justify-center text-2xl flex-shrink-0">
@@ -60,14 +75,10 @@ export const WorkflowSteps = ({ steps, onSelectStep, selectedStepId }: WorkflowS
                   </div>
                   <h3 className="text-white font-semibold mb-1 font-mono">{step.name}</h3>
                   {step.duration && (
-                    <p className="text-xs text-gray-400">
-                      {(step.duration / 1000).toFixed(2)}s
-                    </p>
+                    <p className="text-xs text-gray-400">{(step.duration / 1000).toFixed(2)}s</p>
                   )}
                   {step.provider && (
-                    <p className="text-xs text-purple-400 mt-1">
-                      via {step.provider}
-                    </p>
+                    <p className="text-xs text-purple-400 mt-1">via {step.provider}</p>
                   )}
                 </div>
               </div>
